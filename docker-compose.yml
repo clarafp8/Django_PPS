@@ -72,8 +72,7 @@ services:
     # Este contenedor depende de db
     # Espera a que PostgreSQL se inicie
     depends_on:
-      db:
-        condition: service_started
+      - db
 
     # Conecta Django a la red privada
     networks:
@@ -83,4 +82,3 @@ services:
 networks:
   red_privada:
     driver: bridge
-    internal: true
