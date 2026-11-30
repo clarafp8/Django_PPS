@@ -1,0 +1,17 @@
+
+# Variables de entorno
+.env
+
+# Datos de PostgreSQL
+datos/db/
+
+# Archivos temporales Python
+__pycache__/
+*.pyc
+
+# Entornos virtuales
+venv/
+.venv/
+
+# Archivos del sistema
+.DS_Store

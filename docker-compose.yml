@@ -1,0 +1,86 @@
+
+# Indicamos los servicios
+services:
+
+  # 1. Base de datos
+  db:
+    # Se basa en Postgres
+    # Para que el docker-compose sea seguro, es necesario especificar
+    # una versión de postgres y evitar utilizar la etiqueta latest
+    image: postgres:17
+    container_name: django_db
+
+    # Reinicia automáticamente el servicio si se detiene,
+    # salvo que se haya parado manualmente
+    restart: unless-stopped
+
+    # Guarda la persistencia de la base de datos en el directorio
+    # ./datos/db de donde lancemos Docker Compose
+    volumes:
+      - ./datos/db:/var/lib/postgresql/data
+
+    # Establece variables de entorno para indicar base de datos,
+    # usuario y contraseña
+    # Las variables se especifican en un archivo .env
+    # en el mismo directorio que docker-compose.yml
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    # NOTA: NO hay sección 'ports:'
+    # No se expone PostgreSQL directamente al anfitrión
+
+    # Conecta PostgreSQL a la red privada
+    networks:
+      - red_privada
+
+  # 2. Crea una aplicación web con Django
+  web:
+    # Construye la imagen a partir de un Dockerfile del directorio actual
+    build: .
+    container_name: django_web
+
+    # Reinicia automáticamente el servicio si se detiene,
+    # salvo que se haya parado manualmente
+    restart: unless-stopped
+
+    # Comando por defecto al crear el contenedor
+    # Lanza el servidor web Django en el puerto 8000
+    command: python manage.py runserver 0.0.0.0:8000
+
+    # Mapea el código del proyecto Django
+    # dentro de la carpeta ./codigo del anfitrión
+    volumes:
+      - ./codigo:/app12
+
+    # Enlaza el puerto 8000 del contenedor con el puerto 8000
+    # del anfitrión, permitiendo acceso desde el propio ordenador
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    # Variables para conectar Django con PostgreSQL
+    environment:
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_HOST: db
+      DB_PORT: 5432
+      SECRET_KEY: ${DJANGO_SECRET_KEY}
+      DEBUG: "True"
+
+    # Este contenedor depende de db
+    # Espera a que PostgreSQL se inicie
+    depends_on:
+      db:
+        condition: service_started
+
+    # Conecta Django a la red privada
+    networks:
+      - red_privada
+
+# 3. Definición de redes (HARDENING)
+networks:
+  red_privada:
+    driver: bridge
+    internal: true
