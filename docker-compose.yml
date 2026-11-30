@@ -74,11 +74,20 @@ services:
     depends_on:
       - db
 
-    # Conecta Django a la red privada
+    # Conecta Django a ambas redes, red pública y red privada
+    # - red_publica: para recibir peticiones desde nuestro navegador
+    # - red_privada: para poder comunicarse con la base de datos
     networks:
+      - red_publica
       - red_privada
 
 # 3. Definición de redes (HARDENING)
 networks:
+   # Red con acceso desde el host/exterior (por defecto internal es false)
+  red_publica:
+    driver: bridge
+  # Red estrictamente interna: bloquea cualquier acceso desde fuera o salida a internet
   red_privada:
     driver: bridge
+    internal: true
+
